@@ -1,8 +1,8 @@
 # Lido - EarnUSD Risk Rating
 
-**Rating Date**: 2026-12-02
+**Rating Date**: 2026-12-04
 **Final Grade**: CCC
-**Total Score**: 456.9/900 points
+**Total Score**: 470.2/900 points
 **Product Type**: Vault
 **Chain**: Ethereum
 **Curator**: Mellow
@@ -28,7 +28,7 @@
 | S-SC-05 | Are core contracts upgradeable and how tightly are upgrades constrained? | **No upgrade timelock.** All ten core contracts are TransparentUpgradeableProxies (EIP-1967 implementation slot read at block 26544764); each per-proxy ProxyAdmin's `owner()` is the 5-of-8 Safe `0x81698f87…`, which can upgrade immediately, and the separate TimelockController holds no upgrade role and reads `getMinDelay() = 0`. | 1 | 9 | **Improvable** | [ProxyAdmin owner reads, block 26544764](https://etherscan.io/address/0xcF2A17F9fE0A2d817D89d7c1Edd57b218C0bd20b) [P0], [Actors table](https://github.com/lidofinance/docs/blob/main/earn/deployment-contracts.md) [P1] |
 | S-SC-06 🚫 | Has any on-chain exploit or critical bug affecting user funds occurred? | **No exploit of these contracts.** The April 2026 Kelp bridge exploit reached the sibling EarnETH vault through an rsETH position, not through Mellow/Earn code, and EarnETH depositors ended at 0% loss; EarnUSD had no rsETH exposure and kept operating. The loss mechanism is scored at ST-PM-05. Checked: Rekt.news, DeFiLlama hacks, blog.lido.fi, research.lido.fi — no exploit of the Earn contracts found. | 9 | 9 | - | [Kelp incident review](https://research.lido.fi/t/kelp-incident-review-earneth-exposure-response-and-risk-framework-changes/11579) [P2], [Audit index](https://docs.lido.fi/earn/audits/) [P1] |
 | S-SC-07 🚫 | Has any confirmed rug-pull event occurred? | **None.** No confirmed rug-pull or unresolved credible allegation against Lido, the Lido foundations or Mellow. Checked: Rekt.news and DeFiLlama hacks (no Lido Earn or Mellow entry), research.lido.fi governance forum (no misappropriation thread), US enforcement and court records via news and docket coverage (only the private Samuels v. Lido DAO LDO-sale suit), and the on-chain admin and treasury flows in `facts.md` (fee recipient Safe holds 102,843 earnUSD of accrued fees; no unexplained outflow). | 9 | 9 | - | [Audit index](https://docs.lido.fi/earn/audits/) [P1], [Fee recipient Safe balance, block 26544764](https://etherscan.io/address/0xcCf2daba8Bb04a232a2fDA0D01010D4EF6C69B85) [P0] |
-| S-SC-08 | Has any timelock protecting upgrade or fund-custody paths been reduced or removed in the last 12 months? | **No timelock has ever protected those paths.** The only timelock contract, `0xdA6Da82D…`, reads `getMinDelay() = 0 s` and its full event history carries one `MinDelayChange(0,0)` at block 24602424 — the delay has been zero since deployment; upgrades bypass it entirely (ProxyAdmin owner is the Safe). No reduction occurred, but no delay existed in the window either, which is the High trigger. | 1 | 9 | **Improvable** | [TimelockController getMinDelay + MinDelayChange history, block 26544764](https://etherscan.io/address/0xdA6Da82DFF8cD29D828e4775Cc003f504A968845) [P0], [Actors table](https://github.com/lidofinance/docs/blob/main/earn/deployment-contracts.md) [P1] |
+| S-SC-08 | Has any timelock protecting upgrade or fund-custody paths been reduced or removed in the last 12 months? | **No timelock protected those paths at any point in the window, so none could be reduced.** The only timelock contract, `0xdA6Da82D…`, reads `getMinDelay() = 0 s` and its full event history carries one `MinDelayChange(0,0)` at block 24602424 — the delay has been zero since deployment, which the band counts as no timelock; upgrades bypass it entirely (ProxyAdmin owner is the 5-of-8 Safe, no delay in that path). The delay history is readable end to end on-chain and shows no reduction and no removal, which is the Low (9) band. The missing delay itself is scored by S-SC-05 (upgrade constraints) and O-G-03 (limits on major changes), not here (scoring rule 8). | 9 | 9 | - | [TimelockController getMinDelay + MinDelayChange history, block 26544764](https://etherscan.io/address/0xdA6Da82DFF8cD29D828e4775Cc003f504A968845) [P0], [Actors table](https://github.com/lidofinance/docs/blob/main/earn/deployment-contracts.md) [P1] |
 | S-SC-09 | Does the protocol run an active bug-bounty via a reputable platform? | The Mellow Core Vaults bounty on Sherlock has been live since 2025-09-25 with a maximum reward of 100,000 USDC over the deployed core-vault code; Lido additionally runs an Immunefi programme paying up to $2M over the core staking protocol. | 9 | 9 | - | [Sherlock bounty 125](https://audits.sherlock.xyz/bug-bounties/125) [P1], [Lido bug bounty](https://docs.lido.fi/security/bugbounty/) [P1] |
 | S-SC-10 | Are real-time security monitoring and alerting systems in place? | Mellow states smart-contract monitoring through Hypernative for the infrastructure that powers Lido Earn, and the responders holding pause authority are documented by name of role and Safe (Lido Pauser 3-of-5 `0xA916fD52…`, Mellow Pauser 1-of-8 `0x6E887aF3…`, both confirmed as EXECUTOR_ROLE holders on-chain). | 9 | 9 | - | [Mellow](https://mellow.finance/) [P1], [Timelock EXECUTOR_ROLE holders, block 26544764](https://etherscan.io/address/0xdA6Da82DFF8cD29D828e4775Cc003f504A968845) [P0] |
 | S-SC-11 | Are automatic safety controls (pause, circuit breakers) triggered by monitoring alerts? | **Partial.** Every NAV report is bounded on-chain — `securityParams()` reads a 0.5% maximum relative deviation and a 0.1% suspicious threshold that forces an explicit accept — and guardians can pause any queue without delay under the documented Actors table; but the capital-flow limits are not bound: the RiskManager's subvault limits read ~2^254, so no cap bounds a single allocation. Pausing is manual and was exercised in April 2026. | 3 | 9 | **Improvable** | [Oracle.securityParams(), block 26544764](https://etherscan.io/address/0x827044735c9708a2cf850e7Ea37EBa43bc786028#readProxyContract) [P0], [Kelp incident review](https://research.lido.fi/t/kelp-incident-review-earneth-exposure-response-and-risk-framework-changes/11579) [P2] |
@@ -37,11 +37,10 @@
 **Improvement Opportunities:**
 - **S-SC-01** (+10.00 points): Publish an audit or targeted review of the deployed RedeemQueue implementation `0x000000000c139266…`
 - **S-SC-05** (+13.33 points): Interpose a ≥24 h timelock between the 5-of-8 Safe and each ProxyAdmin, and publish the upgrade policy
-- **S-SC-08** (+13.33 points): Set a non-zero `minDelay` on the TimelockController and route fund-custody role changes through it
 - **S-SC-11** (+10.00 points): Replace the ~2^254 subvault limits with limits that actually bound a single allocation
 - **S-SC-12** (+13.33 points): Update the Actors table to the live 3-of-5 curator quorum and keep it in step with signer changes
 
-**Smart Contract Security Subtotal: 120.00/180.00 (66.7%)**
+**Smart Contract Security Subtotal: 133.33/180.00 (74.1%)**
 
 #### Key Management (20% weight, 180.00 max points)
 
@@ -209,12 +208,12 @@ Withdrawal-period baseline: the protocol's own stated ~3 days for the async requ
 | O-G-01 | What governance model controls protocol changes and upgrades? | **Multisig, not DAO.** Two 5-of-8 Safes hold every change path: `0x81698f87…` owns the ProxyAdmin of all 17 in-scope proxies and `0x0Dd73341…` holds `DEFAULT_ADMIN_ROLE` on the Vault ACL, so any core contract can be upgraded or re-permissioned without a vote. The Lido DAO Aragon Agent `0x3e40D73E…` holds no role, no proxy-admin slot and no balance on any EarnUSD contract. | 1 | 3 | **Improvable** | [ProxyAdmin owners and ACL DEFAULT_ADMIN_ROLE, block 26544764](https://etherscan.io/address/0x81698f87C6482bF1ce9bFcfC0F103C4A0Adf0Af0) [P0], [Actors table](https://github.com/lidofinance/docs/blob/main/earn/deployment-contracts.md) [P1] |
 | O-G-02 | How concentrated is voting power among top holders and delegates, and can a single address or a small coalition pass a proposal alone? | N/A under the Applicability condition: the contracts holding user funds are governed by multisigs with no governance token in the authority path. Fact: at block 26544764 every ProxyAdmin is owned by the 5-of-8 Safe `0x81698f87…` and the Vault ACL's DEFAULT_ADMIN_ROLE is a second 5-of-8 Safe `0x0Dd73341…`; the Lido DAO Aragon Agent holds no role on any EarnUSD contract, and LDO votes cannot reach them. Multisig concentration is scored at S-KM-01 and S-KM-03. | N/A | N/A | N/A | [ACL role-holder replay and ProxyAdmin owners, block 26544764](https://etherscan.io/address/0x014e6DA8F283C4aF65B2AA0f201438680A004452) [P0], [Actors table](https://github.com/lidofinance/docs/blob/main/earn/deployment-contracts.md) [P1] |
 | O-G-03 | Are mechanisms in place to limit major changes like timelocks and veto? | **No delay anywhere.** Upgrades go straight from the 5-of-8 Safe to the ProxyAdmin with no timelock, and the TimelockController that gates pausing, share flags and the verifier root reads `getMinDelay() = 0 s`, with a single `MinDelayChange(0,0)` in its whole history. No veto body exists. | 1 | 9 | **Improvable** | [TimelockController getMinDelay and history, block 26544764](https://etherscan.io/address/0xdA6Da82DFF8cD29D828e4775Cc003f504A968845) [P0], [ProxyAdmin owner reads](https://etherscan.io/address/0xcF2A17F9fE0A2d817D89d7c1Edd57b218C0bd20b) [P0], [Actors table](https://github.com/lidofinance/docs/blob/main/earn/deployment-contracts.md) [P1] |
-| O-G-04 | Can the protocol replace the strategy manager without blocking user withdrawals? | The curator's authority is two revocable ACL roles — the Verifiers' CALLER_ROLE and the Vault's PUSH/PULL_LIQUIDITY_ROLE — which the 5-of-8 admin can revoke and re-grant in one transaction without touching the redemption path. The change is on-chain and visible, but there is no timelock and no published replacement policy or change log. | 3 | 9 | **Improvable** | [Verifier CALLER_ROLE and Vault liquidity roles with their admin, block 26544764](https://etherscan.io/address/0xB65A8E0937c77a76C3f4F86A1110f81A299CB481) [P0], [Actors table](https://github.com/lidofinance/docs/blob/main/earn/deployment-contracts.md) [P1] |
+| O-G-04 | Can the protocol replace the strategy manager without blocking user withdrawals? | The curator's authority is two revocable ACL roles — the Verifiers' CALLER_ROLE and the Vault's PUSH/PULL_LIQUIDITY_ROLE — which the 5-of-8 admin can revoke and re-grant in one transaction without touching the redemption path, so withdrawals keep working throughout a replacement. The role change takes effect immediately; that delay is scored by O-G-03, not here (scoring rule 8). Mid rather than Low because no public change log exists: no published replacement policy, and no record of past curator or role changes outside the raw on-chain events. Checked: Lido Earn deployment-contracts Actors table — lists the curator multisigs and their quorums only, no grant/revoke process and no history; docs.lido.fi/earn architecture/vaults — no curator-replacement page and no change log; Vault and Verifier ACL reads — role grants visible only as raw events. | 3 | 9 | **Improvable** | [Verifier CALLER_ROLE and Vault liquidity roles with their admin, block 26544764](https://etherscan.io/address/0xB65A8E0937c77a76C3f4F86A1110f81A299CB481) [P0], [Actors table](https://github.com/lidofinance/docs/blob/main/earn/deployment-contracts.md) [P1] |
 
 **Improvement Opportunities:**
 - **O-G-01** (+4.00 points): Give the Lido DAO a binding role over EarnUSD's upgrade path rather than branding alone
 - **O-G-03** (+16.00 points): Set a visible timelock of at least 24 hours on upgrades and sensitive parameter changes
-- **O-G-04** (+12.00 points): Publish the curator-replacement procedure and put the role change behind the timelock
+- **O-G-04** (+12.00 points): Publish the curator-replacement procedure and a change log of curator and role changes
 
 **Governance Subtotal: 10.00/54.00 (18.5%)**
 
@@ -285,9 +284,9 @@ Withdrawal-period baseline: the protocol's own stated ~3 days for the async requ
 
 | Category | Subcategory | Raw Score | Max Raw | Adj Points | Max Points | Percentage |
 |----------|-------------|-----------|---------|------------|------------|------------|
-| **Security** | Smart Contract Security | 72 | 108 | 120.00 | 180.00 | 66.7% |
+| **Security** | Smart Contract Security | 80 | 108 | 133.33 | 180.00 | 74.1% |
 | | Key Management | 45 | 81 | 100.00 | 180.00 | 55.6% |
-| | **Security Subtotal** | | | **220.00** | **360.00** | **61.1%** |
+| | **Security Subtotal** | | | **233.33** | **360.00** | **64.8%** |
 | **Strategy** | Protocol Mechanics | 26 | 90 | 13.00 | 45.00 | 28.9% |
 | | Collateral | 14 | 36 | 17.50 | 45.00 | 38.9% |
 | | Infra Counterparty | 66 | 108 | 27.50 | 45.00 | 61.1% |
@@ -300,7 +299,7 @@ Withdrawal-period baseline: the protocol's own stated ~3 days for the async requ
 | | Documentation | 22 | 54 | 29.33 | 72.00 | 40.7% |
 | | Financial Resilience | 25 | 45 | 40.00 | 72.00 | 55.6% |
 | | **Operations Subtotal** | | | **124.13** | **270.00** | **46.0%** |
-| **TOTAL** | | | | **456.9** | **900** | **50.8%** |
+| **TOTAL** | | | | **470.2** | **900** | **52.2%** |
 
 ---
 
